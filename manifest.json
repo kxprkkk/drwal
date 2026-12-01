@@ -1,0 +1,10 @@
+{
+  "name": "Syberyjski Drwal",
+  "short_name": "Drwal",
+  "description": "Hi-bit pixel art syberyjski wyrąb w tajdze",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f6fb",
+  "theme_color": "#f1f6fb"
+}

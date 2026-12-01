@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Syberyjski Drwal" />
+  <meta name="theme-color" content="#f1f6fb" id="meta-theme-color" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Syberyjski Drwal — Tajga Hi-Bit</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Floating iOS Translucent Thumb Joystick (appears wherever thumb lands) -->
+  <div id="touch-joystick" aria-hidden="true">
+    <div id="joystick-ring">
+      <div id="joystick-knob"></div>
+    </div>
+  </div>
+
+  <!-- Minimalist iOS Title Overlay -->
+  <div id="title-overlay">
+    <div class="title-card">
+      <div class="title-eyebrow">Tajga • Drobny Hi-Bit • Cozy</div>
+      <h1>SYBERYJSKI DRWAL</h1>
+      <p class="title-subtitle">
+        Ścinaj sosny i modrzewie, ciągnij sanie przez śnieg i odśnieżaj ścieżki przed chatą.
+        Co drugi poranek lub po wezwaniu przez Radio CB podjeżdża ciężarówka ze skupem i zapasami.
+      </p>
+      <button id="btn-start">Rozpocznij wyrąb</button>
+      <div class="title-controls">
+        <span class="ctrl-touch">Przesuń palcem, aby iść • Prawy przycisk: akcja / przytrzymaj by rąbać</span>
+        <span class="ctrl-desktop">WASD: ruch • 1/2/3: narzędzia • Spacja: użyj • E: interakcja • F/Q: jedzenie/herbata</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist iOS HUD -->
+  <div id="hud">
+    <!-- Compact Top Safe-Area Bar -->
+    <div class="hud-top">
+      <div class="hud-top-left">
+        <div class="glass-pill primary-status">
+          <span id="day-clock">D1 • 07:30</span>
+          <span class="sep"></span>
+          <strong id="stat-rubles">20 ₽</strong>
+        </div>
+
+        <div class="glass-pill truck-pill" id="truck-badge">TIR: D2</div>
+
+        <div class="glass-card mini-vitals">
+          <div class="vital-line">
+            <span class="vital-dot warmth-dot" aria-label="Ciepło"></span>
+            <div class="bar-track"><div class="bar-fill warmth" id="bar-warmth" style="width:100%"></div></div>
+            <span class="vital-meta" id="stat-stove">🔥75%</span>
+          </div>
+          <div class="vital-line">
+            <span class="vital-dot energy-dot" aria-label="Energia"></span>
+            <div class="bar-track"><div class="bar-fill energy" id="bar-energy" style="width:100%"></div></div>
+            <span class="vital-meta">🪵<strong id="stat-depot">0</strong> • 🛷<strong id="stat-sled">0/4</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="quick-actions-row">
+          <button class="glass-icon-btn" id="btn-eat" title="Zjedz konserwę (F)">
+            <span class="ico">🥫</span><span class="cnt" id="cnt-food">2</span>
+          </button>
+          <button class="glass-icon-btn" id="btn-tea" title="Napij się gorącej herbaty (Q)">
+            <span class="ico">🫖</span><span class="cnt" id="cnt-tea">1</span>
+          </button>
+          <button class="glass-icon-btn" id="btn-audio" title="Dźwięk (M)">
+            <span class="ico" id="ico-audio">🔊</span>
+          </button>
+          <button class="glass-pill-btn desktop-only" id="btn-pixel" title="Styl pikseli (P)">Drobny</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diegetic Chop Progress -->
+    <div id="chop-indicator">
+      <div id="chop-label">Świerk syberyjski</div>
+      <div class="chop-track"><div id="chop-fill" style="width:100%"></div></div>
+    </div>
+
+    <!-- Desktop Context Prompt (hidden on touch when big smart button shows exact label) -->
+    <div id="context-prompt">[E] Podepnij sanie</div>
+
+    <!-- Bottom Controls Dock (Safe-Area Padded) -->
+    <div class="hud-bottom">
+      <!-- iOS Segmented Tool Control -->
+      <div class="segmented-bar" role="tablist" aria-label="Narzędzia">
+        <div class="segmented-thumb" id="segmented-thumb"></div>
+        <button class="seg-btn active" id="tool-1" data-idx="0">
+          <span class="seg-ico">🪓</span><span class="t-name">Siekiera</span>
+        </button>
+        <button class="seg-btn" id="tool-2" data-idx="1">
+          <span class="seg-ico">❄️</span><span class="t-name">Łopata</span>
+        </button>
+        <button class="seg-btn" id="tool-3" data-idx="2">
+          <span class="seg-ico">🏮</span><span class="t-name">Lampka</span>
+        </button>
+      </div>
+
+      <!-- Right-Thumb Floating iOS Action Cluster (Touch-first, also clickable) -->
+      <div class="touch-action-cluster" id="touch-actions">
+        <button class="sec-action-btn" id="btn-touch-secondary" aria-label="Dodatkowa akcja">
+          <span id="sec-action-label">Odepnij</span>
+        </button>
+        <button class="main-action-btn" id="btn-touch-primary" aria-label="Główna akcja">
+          <span class="act-ico" id="act-ico">🪓</span>
+          <span class="act-label" id="act-label">Rąb</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimalist iOS Banner Toast -->
+  <div id="toast">
+    <div id="toast-title"></div>
+    <div id="toast-desc"></div>
+  </div>
+
+  <!-- iOS Native Bottom Sheet for Truck Shop & Buyout -->
+  <div id="shop-modal">
+    <div class="shop-backdrop" id="shop-backdrop"></div>
+    <div class="shop-sheet" id="shop-sheet">
+      <div class="sheet-grab-area" id="sheet-grab-area">
+        <div class="sheet-handle"></div>
+      </div>
+      <div class="shop-header">
+        <div>
+          <h2>Skup i Zaopatrzenie</h2>
+          <div class="shop-sub">Kierowca ciężarówki Ural</div>
+        </div>
+        <div id="shop-rubles">20 ₽</div>
+      </div>
+
+      <div class="sell-box">
+        <div id="shop-depot-info">W składzie czeka 0 kłód</div>
+        <button id="btn-sell-wood">Sprzedaj</button>
+      </div>
+
+      <div id="shop-list"></div>
+
+      <div class="shop-footer">
+        <button class="shop-sec-btn" id="btn-truck-leave">Pożegnaj kierowcę</button>
+        <button class="shop-sec-btn primary-close" id="btn-shop-close">Gotowe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Transition Overlay -->
+  <div id="sleep-overlay">
+    <div id="sleep-msg">Noc w tajdze...</div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/noise.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
